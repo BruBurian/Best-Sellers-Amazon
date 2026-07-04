@@ -6,7 +6,7 @@
   <title>Amazon Bestsellers Analyzer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -15,38 +15,94 @@
     <div class="hero-content">
       <p class="badge">Projeto local</p>
       <h1>Amazon Bestsellers Analyzer</h1>
-      <p class="subtitle">Dashboard com dados do CSV local, analytics em Python e visualizacao interativa no navegador.</p>
+      <p class="subtitle">Dashboard interativo com dados do CSV local, analytics em Python e visualização em tempo real.</p>
     </div>
   </header>
 
   <main class="container">
+    <!-- Filtros -->
+    <section class="filters-section">
+      <h2>Filtros</h2>
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label for="filterYear">Ano</label>
+          <select id="filterYear">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterGenre">Gênero</label>
+          <select id="filterGenre">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterAuthor">Autor</label>
+          <select id="filterAuthor">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="searchBook">Buscar livro</label>
+          <input type="text" id="searchBook" placeholder="Nome ou autor..." />
+        </div>
+        <button id="resetFilters" class="btn-secondary">Reset</button>
+      </div>
+    </section>
+
+    <!-- KPIs Inteligentes -->
+    <section class="kpis-smart" id="kpis-smart-container">
+      <article class="card-smart">
+        <h3>Média de avaliação</h3>
+        <p id="kpi-smart-rating">-</p>
+        <span class="delta" id="kpi-smart-rating-delta"></span>
+      </article>
+      <article class="card-smart">
+        <h3>Preço médio</h3>
+        <p id="kpi-smart-price">-</p>
+        <span class="delta" id="kpi-smart-price-delta"></span>
+      </article>
+      <article class="card-smart">
+        <h3>Top autor</h3>
+        <p id="kpi-smart-author">-</p>
+        <span class="delta" id="kpi-smart-author-count">-</span>
+      </article>
+      <article class="card-smart">
+        <h3>Faixa de preço comum</h3>
+        <p id="kpi-smart-price-range">-</p>
+        <span class="delta" id="kpi-smart-price-range-count">-</span>
+      </article>
+    </section>
+
+    <!-- KPIs Originais -->
     <section class="kpis" id="kpi-cards">
       <article class="card">
         <h3>Total de livros</h3>
         <p id="kpi-total">-</p>
       </article>
       <article class="card">
-        <h3>Periodo</h3>
+        <h3>Período</h3>
         <p id="kpi-periodo">-</p>
       </article>
       <article class="card">
-        <h3>Avaliacao media</h3>
+        <h3>Avaliação média</h3>
         <p id="kpi-rating">-</p>
       </article>
       <article class="card">
-        <h3>Preco medio</h3>
+        <h3>Preço médio</h3>
         <p id="kpi-preco">-</p>
       </article>
       <article class="card">
-        <h3>Reviews medios</h3>
+        <h3>Reviews médios</h3>
         <p id="kpi-reviews">-</p>
       </article>
       <article class="card">
-        <h3>Generos</h3>
+        <h3>Gêneros</h3>
         <p id="kpi-generos">-</p>
       </article>
     </section>
 
+    <!-- Gráficos -->
     <section class="chart-grid">
       <article class="panel">
         <h2>Ranking de autores</h2>
@@ -54,19 +110,61 @@
       </article>
 
       <article class="panel">
-        <h2>Distribuicao por genero</h2>
+        <h2>Distribuição por gênero</h2>
         <canvas id="genrePieChart"></canvas>
       </article>
 
       <article class="panel">
-        <h2>Metricas por genero</h2>
+        <h2>Métricas por gênero</h2>
         <canvas id="genreMetricsChart"></canvas>
       </article>
 
       <article class="panel panel-wide">
-        <h2>Tendencia anual</h2>
+        <h2>Tendência anual</h2>
         <canvas id="yearlyTrendChart"></canvas>
       </article>
+    </section>
+
+    <!-- Tabela de Livros -->
+    <section class="table-section">
+      <h2>Livros</h2>
+      <div class="table-controls">
+        <div class="sort-group">
+          <label for="sortBy">Ordenar por</label>
+          <select id="sortBy">
+            <option value="name">Nome</option>
+            <option value="rating">Avaliação</option>
+            <option value="reviews">Reviews</option>
+            <option value="price">Preço</option>
+          </select>
+        </div>
+        <div class="pagination-info" id="paginationInfo">Página 1</div>
+      </div>
+      <div class="table-wrapper">
+        <table class="books-table">
+          <thead>
+            <tr>
+              <th>Livro</th>
+              <th>Autor</th>
+              <th>Avaliação</th>
+              <th>Reviews</th>
+              <th>Preço</th>
+              <th>Ano</th>
+              <th>Gênero</th>
+            </tr>
+          </thead>
+          <tbody id="booksTableBody">
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 20px;">Carregando...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button id="prevPage" class="btn-pagination">← Anterior</button>
+        <span id="pageInfo">1 / 1</span>
+        <button id="nextPage" class="btn-pagination">Próximo →</button>
+      </div>
     </section>
   </main>
 
